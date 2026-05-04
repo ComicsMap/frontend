@@ -36,11 +36,6 @@ export const TextBounce: React.FC<LoadingBounceProps> = ({
       )}
     >
       <div className="relative flex items-end">
-        <div
-          aria-hidden
-          className="absolute -bottom-3 left-[10%] right-[10%] h-2 rounded-full bg-comic-ink opacity-30 blur-xs"
-        />
-
         <span
           className={cn(
             'flex font-display tracking-widest leading-none select-none',
@@ -81,7 +76,7 @@ const Letter: React.FC<LetterProps> = ({ char, index, delayStep }) => {
   return (
     <span
       aria-hidden
-      className="inline-block text-comic-teal font-display animate-bounce-letter fill-mode-[both] drop-shadow-[4px_4px_0px_#1a1008] [paint-order:stroke_fill] [-webkit-text-stroke:var(--stroke,3.5px)_#1a1008]"
+      className="inline-block text-comic-teal font-display animate-bounce-letter fill-mode-[both] drop-shadow-comic-md [paint-order:stroke_fill] [-webkit-text-stroke:var(--stroke,3.5px)_#1a1008]"
       style={{ animationDelay: delay }}
     >
       {char}

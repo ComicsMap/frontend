@@ -4,12 +4,13 @@ import * as React from 'react';
 
 import { cn } from '@lib/utils';
 
-const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+export const buttonVariants = cva(
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 cursor-pointer",
   {
     variants: {
       variant: {
-        default: 'bg-background text-foreground border-2 shadow-comic-md',
+        default: 'bg-background hover:bg-comic-yellow text-foreground border-2',
+        ghost: 'bg-transparent',
       },
       size: {
         default:
@@ -25,24 +26,43 @@ const buttonVariants = cva(
         'icon-lg': 'size-9',
         'icon-xl': 'size-11',
       },
+      comicShadow: {
+        none: '',
+        sm: 'comic-fx-sm',
+        md: 'comic-fx-md',
+        lg: 'comic-fx-lg',
+      },
+      hoverTransform: {
+        false: '',
+        true: 'hover:-translate-0.5 hover:after:translate-0.5 transition-transform after:transition-transform',
+      },
     },
+
     defaultVariants: {
       variant: 'default',
       size: 'default',
+      comicShadow: 'md',
+      hoverTransform: true,
     },
   },
 );
 
-function Button({
+export type ButtonVariantProps = VariantProps<typeof buttonVariants>;
+
+export interface ButtonProps
+  extends React.ComponentPropsWithoutRef<'button'>, ButtonVariantProps {
+  asChild?: boolean;
+}
+
+export const Button: React.FC<ButtonProps> = ({
   className,
-  variant = 'default',
-  size = 'default',
+  variant,
+  size,
+  comicShadow,
+  hoverTransform,
   asChild = false,
   ...props
-}: React.ComponentProps<'button'> &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean;
-  }) {
+}) => {
   const Comp = asChild ? Slot.Root : 'button';
 
   return (
@@ -50,10 +70,16 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(
+        buttonVariants({
+          variant,
+          size,
+          comicShadow,
+          hoverTransform,
+          className,
+        }),
+      )}
       {...props}
     />
   );
-}
-
-export { Button, buttonVariants };
+};

@@ -1,3 +1,5 @@
+import CoverFallback from '@assets/images/cover_fallback.jpeg';
+import { Image } from '@components/ui/image';
 import {
   Tooltip,
   TooltipContent,
@@ -13,7 +15,6 @@ import {
   type NodeProps,
 } from '@xyflow/react';
 import { format } from 'date-fns';
-import Image from 'next/image';
 
 export type IssueNode = Node<GraphNode['data'], 'issue'>;
 
@@ -54,9 +55,8 @@ export const IssueNode: React.FC<IssueNodeProps> = ({
       <div
         className={cn(
           className,
-          'cursor-pointer border-2 overflow-hidden shadow-comic-md',
+          'cursor-pointer border-2 comic-fx-md hover:-translate-0.5 hover:after:translate-0.5 transition-transform after:transition-transform',
         )}
-        style={{}}
         {...props}
       >
         {handles.map(({ className: handleClassName, ...handle }) => (
@@ -70,11 +70,9 @@ export const IssueNode: React.FC<IssueNodeProps> = ({
           className="h-32 w-auto"
           height={128}
           width={0}
+          fallback={CoverFallback}
           sizes="100vw"
-          src={
-            data.coverUrl ||
-            'https://cdn.marvel.com/u/prod/marvel/i/mg/7/d0/69cfe756b8388/clean.jpg'
-          }
+          src={data.coverUrl}
           alt={data.title}
         />
       </div>

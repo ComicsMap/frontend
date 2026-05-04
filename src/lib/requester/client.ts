@@ -31,7 +31,7 @@ client.interceptors.response.use(
   async (response: AxiosResponse) => response,
   async (error: AxiosError) => {
     if (error.response) {
-      const data = error.response.data as ErrorData | undefined;
+      const data = error.response.data as Optional<ErrorData>;
       throw new RequesterError({
         statusCode: data?.statusCode ?? error.response.status,
         error: data?.error ?? error.response.statusText,

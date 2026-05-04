@@ -11,10 +11,11 @@ interface PageProps {
 }
 
 const Page: React.FC<PageProps> = async ({ searchParams }) => {
-  const { issue } = await searchParams;
-  if (!issue) redirect('/');
+  const { root, sheet } = await searchParams;
+  if (!root && !sheet) redirect('/');
+  if (!root) redirect(`/graph?issue=${sheet}&sheet=${sheet}`);
 
-  return <GraphView issueUuid={issue} />;
+  return <GraphView rootUuid={root} />;
 };
 
 export default Page;

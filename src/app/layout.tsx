@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 const RootLayout: React.FC<React.PropsWithChildren> = ({ children }) => (
   <html lang="en" className={cn(bangers.variable, specialElite.variable)}>
-    <body className="bg-background relative h-screen w-screen overflow-hidden antialiased flex flex-col">
+    <body className="bg-background bg-halftone-radial relative h-screen w-screen overflow-hidden antialiased flex flex-col">
       <ReactQueryProvider>
         <TooltipProvider>{children}</TooltipProvider>
       </ReactQueryProvider>

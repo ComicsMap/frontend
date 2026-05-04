@@ -1,34 +1,42 @@
 'use client';
 
+import { GraphActions } from '@components/graph/graph-actions';
 import { IssueNode } from '@components/graph/issue-node';
+import { IssueSheet, IssueSheetOrigin } from '@components/issues/issue-sheet';
 import { TextBounce } from '@components/text-bounce';
-import { Button } from '@components/ui/button';
-import { ButtonGroup } from '@components/ui/button-group';
+import { useDebouncedCallback } from '@hooks/use-debounce';
 import { useElkLayout } from '@hooks/use-elk-layout';
+import { useQueryState } from '@hooks/use-query-state';
 import { subgraphOptions } from '@services/graph/graph.options';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { retrieveIssueOptions } from '@services/issues/issues.options';
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import {
   MarkerType,
+  Node,
+  NodeMouseHandler,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { LocateFixed, Minus, Plus } from 'lucide-react';
 import { ComponentProps, createContext, Suspense, useContext } from 'react';
 
 export interface GraphContext {
-  issueUuid: string;
+  rootUuid: string;
+  selectedIssue: {
+    get: Nullable<string>;
+    set: (issueUuid: Nullable<string>) => void;
+  };
 }
 
 const GraphCtx = createContext<Nullable<GraphContext>>(null);
 
 const fitViewOptions = (
-  issueUuid: string,
+  rootUuid: string,
 ): ComponentProps<typeof ReactFlow>['fitViewOptions'] => ({
   maxZoom: 1.5,
   minZoom: 1,
-  nodes: [{ id: issueUuid }],
+  nodes: [{ id: rootUuid }],
 });
 
 export const useGraphCtx = (): GraphContext => {
@@ -41,11 +49,22 @@ export const useGraphCtx = (): GraphContext => {
 const nodeTypes = { issue: IssueNode };
 
 const GraphFlow: React.FC = () => {
-  const { issueUuid } = useGraphCtx();
+  const { rootUuid, selectedIssue } = useGraphCtx();
   const { data } = useSuspenseQuery(
     subgraphOptions({
-      issueUuid,
+      issueUuid: rootUuid,
     }),
+  );
+  const queryClient = useQueryClient();
+
+  const prefetchNode = useDebouncedCallback(
+    (nodeId: string) =>
+      void queryClient.prefetchQuery({
+        ...retrieveIssueOptions(nodeId),
+        staleTime: 1000 * 10, // 10 seconds
+        gcTime: 1000 * 15, // 15 seconds
+      }),
+    200,
   );
 
   const { nodes, edges } = useElkLayout(data?.nodes ?? [], data?.edges ?? []);
@@ -54,7 +73,19 @@ const GraphFlow: React.FC = () => {
 
   const handleZoomIn = () => zoomIn();
   const handleZoomOut = () => zoomOut();
-  const handleLocate = () => fitView(fitViewOptions(issueUuid));
+  const handleLocate = () => fitView(fitViewOptions(rootUuid));
+
+  const handleNodeClick: NodeMouseHandler<Node> = (_, node) => {
+    selectedIssue.set(node.id);
+  };
+
+  const handleNodeMouseEnter: NodeMouseHandler<Node> = (_, node) => {
+    prefetchNode(node.id);
+  };
+
+  const handleNodeMouseLeave: NodeMouseHandler<Node> = () => {
+    prefetchNode.cancel();
+  };
 
   return (
     <>
@@ -80,30 +111,43 @@ const GraphFlow: React.FC = () => {
           interactionWidth: 0,
         }}
         fitView
-        fitViewOptions={fitViewOptions(issueUuid)}
+        fitViewOptions={fitViewOptions(rootUuid)}
+        onNodeClick={handleNodeClick}
+        onNodeMouseEnter={handleNodeMouseEnter}
+        onNodeMouseLeave={handleNodeMouseLeave}
       />
-      <ButtonGroup className="absolute bottom-8 right-8" orientation="vertical">
-        <Button size="icon-xl" onClick={handleZoomIn}>
-          <Plus />
-        </Button>
-        <Button size="icon-xl" onClick={handleZoomOut}>
-          <Minus />
-        </Button>
-        <Button size="icon-xl" onClick={handleLocate}>
-          <LocateFixed />
-        </Button>
-      </ButtonGroup>
+      <GraphActions
+        onZoomIn={handleZoomIn}
+        onZoomOut={handleZoomOut}
+        onLocate={handleLocate}
+      />
     </>
   );
 };
 
-export const GraphView: React.FC<{ issueUuid: string }> = ({ issueUuid }) => {
+export const GraphView: React.FC<{ rootUuid: string }> = ({ rootUuid }) => {
+  const [selectedIssue, setSelectedIssue] = useQueryState<Nullable<string>>(
+    'sheet',
+    null,
+  );
+
   return (
-    <main className="w-full h-full touch-none bg-halftone-radial relative">
-      <GraphCtx.Provider value={{ issueUuid }}>
+    <main className="w-full h-full touch-none relative">
+      <GraphCtx.Provider
+        value={{
+          rootUuid,
+          selectedIssue: { get: selectedIssue, set: setSelectedIssue },
+        }}
+      >
         <ReactFlowProvider>
           <Suspense fallback={<GraphViewFallback />}>
             <GraphFlow />
+            <IssueSheet
+              issueUuid={selectedIssue ?? ''}
+              open={!!selectedIssue}
+              onOpenChange={(open) => !open && setSelectedIssue(null)}
+              from={IssueSheetOrigin.GRAPH}
+            />
           </Suspense>
         </ReactFlowProvider>
       </GraphCtx.Provider>
