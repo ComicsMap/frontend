@@ -48,7 +48,7 @@ function TooltipContent({
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%)] rotate-45 bg-tooltip fill-tooltip border-border in-data-[side=top]:border-b in-data-[side=top]:border-r in-data-[side=bottom]:border-t in-data-[side=bottom]:border-l in-data-[side=left]:border-t in-data-[side=left]:border-r in-data-[side=right]:border-b in-data-[side=right]:border-l" />
+        <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%)] rotate-45 bg-tooltip fill-tooltip border-border in-data-[side=top]:border-b in-data-[side=top]:border-r in-data-[side=bottom]:border-b in-data-[side=bottom]:border-r in-data-[side=left]:border-r in-data-[side=left]:border-b in-data-[side=right]:border-b in-data-[side=right]:border-r" />
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   );

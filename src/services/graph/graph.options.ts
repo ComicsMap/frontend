@@ -18,4 +18,9 @@ export const subgraphOptions = ({
     gcTime: 1000 * 60 * 60,
     refetchOnWindowFocus: false,
     placeholderData: (prev) => prev,
+    retry: (count: number, error: RequesterError) => {
+      if ([408, 429, 500, 502, 503, 504].includes(error.status) && count < 3)
+        return true;
+      return false;
+    },
   });

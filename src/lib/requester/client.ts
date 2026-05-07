@@ -7,6 +7,7 @@ import axios, {
   AxiosResponse,
   InternalAxiosRequestConfig,
 } from 'axios';
+import qs from 'qs';
 
 const isServer = typeof window === 'undefined';
 
@@ -17,6 +18,7 @@ const client: AxiosInstance = axios.create({
     Accept: 'application/json',
   },
   timeout: 10_000,
+  paramsSerializer: (params) => qs.stringify(params, { arrayFormat: 'repeat' }),
 });
 
 client.interceptors.request.use((request: InternalAxiosRequestConfig) => {

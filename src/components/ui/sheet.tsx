@@ -88,9 +88,11 @@ export const SheetContent: React.FC<SheetContentProps> = ({
       {showCloseButton && (
         <SheetPrimitive.Close data-slot="sheet-close" asChild>
           <Button
-            variant="default"
+            variant="secondary"
             className="absolute top-3 right-3 rounded-full"
             size="icon-sm"
+            comicShadow="none"
+            hoverTransform="none"
           >
             <XIcon />
             <span className="sr-only">Close</span>

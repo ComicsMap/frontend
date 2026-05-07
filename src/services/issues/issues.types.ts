@@ -22,13 +22,14 @@ export type IssueContributor = {
 
 export type Cover = {
   uuid: string;
-  contributions: string[];
+  contributors: string[];
   url: string;
   isVariant: boolean;
 };
 
 export type Issue = {
   uuid: string;
+  slug: string;
   title: string;
   synopsis: Nullable<string>;
   publisher: string;
@@ -38,6 +39,9 @@ export type Issue = {
 };
 
 export type ListIssuesQuery = {
+  keyword?: string;
+  publisher?: Publisher | Publisher[];
+  barcode?: string | string[];
   offset?: number;
   limit?: number;
 };
@@ -47,3 +51,5 @@ export type ListIssuesResponse = {
 };
 
 export type RetrieveIssueResponse = Issue;
+
+export type ResolveSlugResponse = string;

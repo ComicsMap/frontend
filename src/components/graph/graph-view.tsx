@@ -7,6 +7,7 @@ import { TextBounce } from '@components/text-bounce';
 import { useDebouncedCallback } from '@hooks/use-debounce';
 import { useElkLayout } from '@hooks/use-elk-layout';
 import { useQueryState } from '@hooks/use-query-state';
+import { RequesterError } from '@lib/requester';
 import { subgraphOptions } from '@services/graph/graph.options';
 import { retrieveIssueOptions } from '@services/issues/issues.options';
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
@@ -19,7 +20,15 @@ import {
   useReactFlow,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { ComponentProps, createContext, Suspense, useContext } from 'react';
+import { notFound } from 'next/navigation';
+import {
+  Component,
+  ComponentProps,
+  createContext,
+  ReactNode,
+  Suspense,
+  useContext,
+} from 'react';
 
 export interface GraphContext {
   rootUuid: string;
@@ -47,6 +56,25 @@ export const useGraphCtx = (): GraphContext => {
 };
 
 const nodeTypes = { issue: IssueNode };
+
+class NotFoundBoundary extends Component<
+  { children: ReactNode },
+  { triggered: boolean }
+> {
+  state = { triggered: false };
+
+  static getDerivedStateFromError(error: unknown) {
+    if (error instanceof RequesterError && error.status === 404) {
+      return { triggered: true };
+    }
+    throw error;
+  }
+
+  render() {
+    if (this.state.triggered) notFound();
+    return this.props.children;
+  }
+}
 
 const GraphFlow: React.FC = () => {
   const { rootUuid, selectedIssue } = useGraphCtx();
@@ -132,7 +160,7 @@ export const GraphView: React.FC<{ rootUuid: string }> = ({ rootUuid }) => {
   );
 
   return (
-    <main className="w-full h-full touch-none relative">
+    <main className="flex-1 touch-none relative">
       <GraphCtx.Provider
         value={{
           rootUuid,
@@ -141,7 +169,9 @@ export const GraphView: React.FC<{ rootUuid: string }> = ({ rootUuid }) => {
       >
         <ReactFlowProvider>
           <Suspense fallback={<GraphViewFallback />}>
-            <GraphFlow />
+            <NotFoundBoundary>
+              <GraphFlow />
+            </NotFoundBoundary>
             <IssueSheet
               issueUuid={selectedIssue ?? ''}
               open={!!selectedIssue}

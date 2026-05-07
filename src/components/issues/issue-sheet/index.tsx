@@ -1,6 +1,5 @@
 'use client';
 
-import ROUTES from '@/constants/routes';
 import { CreditsSection } from '@components/issues/issue-sheet/sections/credits-section';
 import { Button } from '@components/ui/button';
 import { Image } from '@components/ui/image';
@@ -15,6 +14,7 @@ import {
   SheetTrigger,
 } from '@components/ui/sheet';
 import { Skeleton, SKELETON_ANIMATION_EFFECT } from '@components/ui/skeleton';
+import ROUTES from '@constants/routes';
 import { cn } from '@lib/utils';
 import { retrieveIssueOptions } from '@services/issues/issues.options';
 import { ContributorRole } from '@services/issues/issues.types';
@@ -117,7 +117,7 @@ export const IssueSheetContent: React.FC = () => {
       {!isPending && (
         <SheetFooter className="border-t-2 bg-popover">
           <Button className="w-fit" asChild>
-            <Link href={ROUTES.graph({ root: issueUuid })}>View in Graph</Link>
+            <Link href={ROUTES.graph({ root: data.slug })}>View in Graph</Link>
           </Button>
         </SheetFooter>
       )}

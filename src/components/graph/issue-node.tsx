@@ -55,7 +55,7 @@ export const IssueNode: React.FC<IssueNodeProps> = ({
       <div
         className={cn(
           className,
-          'cursor-pointer border-2 comic-fx-md hover:-translate-0.5 hover:after:translate-0.5 transition-transform after:transition-transform',
+          'cursor-pointer border-2 shadow-comic-md translate-hover-sm',
         )}
         {...props}
       >

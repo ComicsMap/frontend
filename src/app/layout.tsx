@@ -1,5 +1,6 @@
 import ReactQueryProvider from '@components/providers/react-query-provider';
 import { TooltipProvider } from '@components/ui/tooltip';
+import { APP_NAME } from '@constants/index';
 import { cn } from '@lib/utils';
 import '@styles/globals.css';
 import type { Metadata } from 'next';
@@ -18,8 +19,8 @@ const specialElite = Special_Elite({
 
 export const metadata: Metadata = {
   title: {
-    template: '%s - Comics Map',
-    default: 'Comics Map',
+    template: `%s - ${APP_NAME}`,
+    default: APP_NAME,
   },
 };
 

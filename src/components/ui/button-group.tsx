@@ -5,7 +5,7 @@ import { Separator } from '@components/ui/separator';
 import { cn } from '@lib/utils';
 
 const buttonGroupVariants = cva(
-  "group/button-group flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-lg [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1 border-2  [&>*]:border-2 [&>*]:after:shadow-none [&>*]:after:hover:translate-none [&>*]:hover:translate-none rounded-lg bg-comic-ink shadow-comic-md",
+  "group/button-group flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-lg [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1 border-2  [&>*]:border-2 [&>*]:shadow-none [&>*]:translate-hover-none rounded-lg bg-comic-ink shadow-comic-md",
   {
     variants: {
       orientation: {
