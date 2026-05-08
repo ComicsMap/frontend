@@ -10,8 +10,3 @@ export const listIssues = async (query: Types.ListIssuesQuery) =>
 
 export const retrieveIssue = async (uuid: string) =>
   requester().get<Types.RetrieveIssueResponse>(`${BASE_URL}/${uuid}`);
-
-export const resolveSlug = async (slug: string) =>
-  requester().get<Types.ResolveSlugResponse>(
-    `${BASE_URL}/resolve-slug/${slug}`,
-  );

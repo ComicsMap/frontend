@@ -29,7 +29,6 @@ export type Cover = {
 
 export type Issue = {
   uuid: string;
-  slug: string;
   title: string;
   synopsis: Nullable<string>;
   publisher: string;
@@ -51,5 +50,3 @@ export type ListIssuesResponse = {
 };
 
 export type RetrieveIssueResponse = Issue;
-
-export type ResolveSlugResponse = string;

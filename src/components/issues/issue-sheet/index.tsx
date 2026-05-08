@@ -117,7 +117,7 @@ export const IssueSheetContent: React.FC = () => {
       {!isPending && (
         <SheetFooter className="border-t-2 bg-popover">
           <Button className="w-fit" asChild>
-            <Link href={ROUTES.graph({ root: data.slug })}>View in Graph</Link>
+            <Link href={ROUTES.graph({ root: data.uuid })}>View in Graph</Link>
           </Button>
         </SheetFooter>
       )}

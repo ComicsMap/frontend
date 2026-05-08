@@ -4,7 +4,6 @@ export type GraphNode = {
   uuid: string;
   data: {
     uuid: string;
-    slug: string;
     title: string;
     publishedAt: Date;
     coverUrl: Nullable<string>;

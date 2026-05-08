@@ -31,18 +31,3 @@ export const retrieveIssueOptions = (uuid: string) =>
       return false;
     },
   });
-
-export const resolveSlugOptions = (slug: string) =>
-  queryOptions<Types.ResolveSlugResponse, RequesterError>({
-    queryKey: ['issues', 'resolve-slug', slug],
-    queryFn: () => API.resolveSlug(slug),
-    enabled: !!slug,
-    staleTime: Infinity,
-    gcTime: Infinity,
-    refetchOnWindowFocus: false,
-    retry: (count: number, error: RequesterError) => {
-      if ([408, 429, 500, 502, 503, 504].includes(error.status) && count < 3)
-        return true;
-      return false;
-    },
-  });
