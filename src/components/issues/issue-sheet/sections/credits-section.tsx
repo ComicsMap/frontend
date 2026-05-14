@@ -1,4 +1,5 @@
 import { useIssueSheetCtx } from '@components/issues/issue-sheet';
+import { Card } from '@components/ui/card';
 import { Skeleton } from '@components/ui/skeleton';
 import { retrieveIssueOptions } from '@services/issues/issues.options';
 import {
@@ -44,9 +45,7 @@ export const CreditsRow: React.FC<CreditsRowProps> = ({
 
 export const CreditsSection: React.FC = () => {
   const { issueUuid } = useIssueSheetCtx();
-  const { data, isPending, isError } = useQuery(
-    retrieveIssueOptions(issueUuid),
-  );
+  const { data, isPending } = useQuery(retrieveIssueOptions(issueUuid));
 
   const writers = useMemo(() => {
     if (!data) return [];
@@ -62,10 +61,10 @@ export const CreditsSection: React.FC = () => {
     );
   }, [data]);
 
-  if (!isPending && data?.contributors.length === 0) return null;
+  if (!isPending && !writers.length && !artists.length) return null;
 
   return (
-    <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5">
+    <Card className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 px-4 py-2 text-sm border-2 shadow-comic-md">
       {!isPending ? (
         <>
           {writers.length > 0 && (
@@ -93,6 +92,6 @@ export const CreditsSection: React.FC = () => {
           <Skeleton size="sm" className="w-30" />
         </>
       )}
-    </div>
+    </Card>
   );
 };

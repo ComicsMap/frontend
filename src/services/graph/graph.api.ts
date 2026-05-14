@@ -3,7 +3,10 @@ import * as Types from '@services/graph/graph.types';
 
 const BASE_URL = '/graph';
 
-export const getSubgraph = async (query: Types.GetSubgraphQuery) =>
-  requester().get<Types.GetSubgraphResponse>(`${BASE_URL}/subgraph`, {
+export const getWindow = async (query: Types.GetWindowQuery) =>
+  requester().get<Types.GetWindowResponse>(`${BASE_URL}/window`, {
     params: query,
   });
+
+export const getMeta = async () =>
+  requester().get<Types.GetMetaResponse>(`${BASE_URL}/meta`);

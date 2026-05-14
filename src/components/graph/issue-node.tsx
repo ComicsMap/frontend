@@ -6,7 +6,7 @@ import {
   TooltipTrigger,
 } from '@components/ui/tooltip';
 import { cn } from '@lib/utils';
-import { GraphNode } from '@services/graph/graph.types';
+import { DetailNode } from '@services/graph/graph.types';
 import {
   Handle,
   Position,
@@ -15,8 +15,9 @@ import {
   type NodeProps,
 } from '@xyflow/react';
 import { format } from 'date-fns';
+import { memo } from 'react';
 
-export type IssueNode = Node<GraphNode['data'], 'issue'>;
+export type IssueNode = Node<DetailNode['data'], 'issue'>;
 
 export type IssueNodeHandleConfig = Omit<HandleProps, 'id'> & { id: string };
 
@@ -30,7 +31,7 @@ const DEFAULT_HANDLES: IssueNodeHandleConfig[] = [
   { id: 'target', type: 'target', position: Position.Left },
 ];
 
-export const IssueNode: React.FC<IssueNodeProps> = ({
+const IssueNodeComponent: React.FC<IssueNodeProps> = ({
   className,
   data,
   handles = DEFAULT_HANDLES,
@@ -50,38 +51,42 @@ export const IssueNode: React.FC<IssueNodeProps> = ({
   parentId: _parentId,
   ...props
 }) => (
-  <Tooltip>
-    <TooltipTrigger asChild>
-      <div
-        className={cn(
-          className,
-          'cursor-pointer border-2 shadow-comic-md translate-hover-sm',
-        )}
-        {...props}
-      >
-        {handles.map(({ className: handleClassName, ...handle }) => (
-          <Handle
-            key={handle.id}
-            className={cn('invisible', handleClassName)}
-            {...handle}
+  <>
+    {handles.map(({ className: handleClassName, ...handle }) => (
+      <Handle
+        key={handle.id}
+        className={cn('invisible', handleClassName)}
+        {...handle}
+      />
+    ))}
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <div
+          className={cn(
+            className,
+            'cursor-pointer border-2 shadow-comic-md translate-hover-sm',
+          )}
+          {...props}
+        >
+          <Image
+            className="h-32 w-auto"
+            height={128}
+            width={0}
+            fallback={CoverFallback}
+            sizes="100vw"
+            src={data.coverUrl}
+            alt={data.title}
           />
-        ))}
-        <Image
-          className="h-32 w-auto"
-          height={128}
-          width={0}
-          fallback={CoverFallback}
-          sizes="100vw"
-          src={data.coverUrl}
-          alt={data.title}
-        />
-      </div>
-    </TooltipTrigger>
-    <TooltipContent className="flex flex-col items-start">
-      <p className="font-heading">{data.title}</p>
-      <p className="text-muted-foreground">
-        {format(data.publishedAt, 'MMMM d yyyy')}
-      </p>
-    </TooltipContent>
-  </Tooltip>
+        </div>
+      </TooltipTrigger>
+      <TooltipContent className="flex flex-col items-start">
+        <p className="font-heading">{data.title}</p>
+        <p className="text-muted-foreground">
+          {format(data.publishedAt, 'MMMM d yyyy')}
+        </p>
+      </TooltipContent>
+    </Tooltip>
+  </>
 );
+
+export const IssueNode = memo(IssueNodeComponent) as typeof IssueNodeComponent;

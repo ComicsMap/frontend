@@ -10,7 +10,7 @@ export const useQueryState = <T>(key: string, defaultValue: T) => {
   const value = searchParams.get(key) ?? defaultValue;
 
   const set = useCallback(
-    (newValue: string | null) => {
+    (newValue: Nullable<string>) => {
       const params = new URLSearchParams(searchParams.toString());
       if (newValue === null) {
         params.delete(key);

@@ -35,6 +35,7 @@ export type Issue = {
   contributors: IssueContributor[];
   covers: Cover[];
   publishedAt: Date;
+  position: Nullable<{ x: number; y: number }>;
 };
 
 export type ListIssuesQuery = {

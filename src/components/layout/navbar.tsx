@@ -3,6 +3,7 @@ import ROUTES from '@constants/routes';
 import { cn } from '@lib/utils';
 import Link from 'next/link';
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface NavbarProps extends React.ComponentProps<'nav'> {}
 
 export const Navbar: React.FC<NavbarProps> = ({ className, ...props }) => (

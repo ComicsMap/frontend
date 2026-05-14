@@ -1,6 +1,7 @@
 'use client';
 
 import { CreditsSection } from '@components/issues/issue-sheet/sections/credits-section';
+import { SynopsisSection } from '@components/issues/issue-sheet/sections/synopsis-section';
 import { Button } from '@components/ui/button';
 import { Image } from '@components/ui/image';
 import {
@@ -24,9 +25,9 @@ import Link from 'next/link';
 import { createContext, PropsWithChildren, useContext, useMemo } from 'react';
 
 export enum IssueSheetOrigin {
-  GRAPH = 'graph',
-  LIBRARY = 'library',
-  UNKNOWN = 'unknown',
+  Graph,
+  Library,
+  Unknown,
 }
 
 export interface IssueSheetContext {
@@ -102,22 +103,23 @@ export const IssueSheetContent: React.FC = () => {
         </div>
       </SheetHeader>
 
-      <div className="flex flex-col divide-y-2 text-sm [&>div]:px-4 [&>div]:py-2">
+      <div className="flex flex-col gap-4 p-4">
         <CreditsSection />
-
-        <div>
-          {!isPending ? (
-            <p>{data?.synopsis}</p>
-          ) : (
-            <Skeleton className="w-full h-20" />
-          )}
-        </div>
+        <SynopsisSection />
       </div>
 
       {!isPending && (
-        <SheetFooter className="border-t-2 bg-popover">
+        <SheetFooter className="border-t-2 bg-popover [&:not(:has(*))]:hidden">
           <Button className="w-fit" asChild>
-            <Link href={ROUTES.graph({ root: data.uuid })}>View in Graph</Link>
+            <Link
+              href={ROUTES.graph({
+                x: data.position?.x,
+                y: data.position?.y,
+                zoom: 1,
+              })}
+            >
+              View in Graph
+            </Link>
           </Button>
         </SheetFooter>
       )}
@@ -132,7 +134,7 @@ interface IssueSheetProps extends PropsWithChildren, SheetProps {
 
 export const IssueSheet: React.FC<IssueSheetProps> = ({
   issueUuid,
-  from = IssueSheetOrigin.UNKNOWN,
+  from = IssueSheetOrigin.Unknown,
   open,
   onOpenChange,
   children,
