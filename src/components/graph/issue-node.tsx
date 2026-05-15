@@ -73,7 +73,7 @@ const IssueNodeComponent: React.FC<IssueNodeProps> = ({
             height={128}
             width={0}
             fallback={CoverFallback}
-            sizes="100vw"
+            sizes="128px"
             src={data.coverUrl}
             alt={data.title}
           />

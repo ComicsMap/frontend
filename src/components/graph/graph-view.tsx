@@ -7,6 +7,7 @@ import { SeriesNode } from '@components/graph/series-node';
 import { IssueSheet, IssueSheetOrigin } from '@components/issues/issue-sheet';
 import { TextBounce } from '@components/text-bounce';
 import { useDebouncedCallback } from '@hooks/use-debounce';
+import { useFlowElements } from '@hooks/use-flow-elements';
 import { useGraphWindow } from '@hooks/use-graph-window';
 import { useQueryState } from '@hooks/use-query-state';
 import { SCALE_X, SCALE_Y } from '@services/graph/graph.constants';
@@ -14,7 +15,6 @@ import { metaOptions } from '@services/graph/graph.options';
 import { retrieveIssueOptions } from '@services/issues/issues.options';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Edge,
   MarkerType,
   Node,
   NodeMouseHandler,
@@ -22,6 +22,7 @@ import {
   ReactFlowProvider,
   useOnViewportChange,
   useReactFlow,
+  type DefaultEdgeOptions,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import {
@@ -62,10 +63,23 @@ const nodeTypes = {
   series: SeriesNode,
 };
 
-const SERIES_PADDING = 24;
-const ISSUE_NODE_WIDTH = 96;
-const ISSUE_NODE_HEIGHT = 128;
 const TRANSLATE_PADDING = 200;
+
+const defaultEdgeOptions: DefaultEdgeOptions = {
+  type: 'step',
+  style: {
+    stroke: 'var(--comic-ink)',
+    strokeWidth: 2,
+    pointerEvents: 'none',
+  },
+  markerEnd: {
+    type: MarkerType.ArrowClosed,
+    color: 'var(--comic-ink)',
+    width: 10,
+    height: 10,
+  },
+  interactionWidth: 0,
+};
 
 const GraphFlow: React.FC<{ initial: InitialViewport }> = ({ initial }) => {
   const { selectedIssue } = useGraphCtx();
@@ -101,129 +115,12 @@ const GraphFlow: React.FC<{ initial: InitialViewport }> = ({ initial }) => {
       ];
     }, [meta.data]);
 
-  const flowNodes: Node[] = useMemo(() => {
-    if (lodLevel === 'cluster') {
-      return clusterNodes.map((c) => ({
-        id: `cluster-${c.componentId}-${c.communityId}`,
-        type: 'cluster',
-        position: { x: c.position.x * SCALE_X, y: c.position.y * SCALE_Y },
-        data: {
-          communityId: c.communityId,
-          componentId: c.componentId,
-          nodeCount: c.nodeCount,
-        },
-        draggable: false,
-        selectable: false,
-      }));
-    }
-
-    const issues = Array.from(detailNodes.values());
-
-    const seriesGroups = new Map<
-      string,
-      { title: string; xMin: number; xMax: number; yMin: number; yMax: number }
-    >();
-    for (const n of issues) {
-      if (!n.seriesUuid) continue;
-      const x = n.position.x * SCALE_X;
-      const y = n.position.y * SCALE_Y;
-      const existing = seriesGroups.get(n.seriesUuid);
-      if (existing) {
-        existing.xMin = Math.min(existing.xMin, x);
-        existing.xMax = Math.max(existing.xMax, x);
-        existing.yMin = Math.min(existing.yMin, y);
-        existing.yMax = Math.max(existing.yMax, y);
-      } else {
-        seriesGroups.set(n.seriesUuid, {
-          title: n.seriesDisplayTitle ?? '',
-          xMin: x,
-          xMax: x,
-          yMin: y,
-          yMax: y,
-        });
-      }
-    }
-
-    const seriesIssueCount = new Map<string, number>();
-    for (const n of issues) {
-      if (!n.seriesUuid) continue;
-      seriesIssueCount.set(
-        n.seriesUuid,
-        (seriesIssueCount.get(n.seriesUuid) ?? 0) + 1,
-      );
-    }
-
-    const groupNodes: Node[] = Array.from(seriesGroups.entries())
-      .filter(([uuid]) => (seriesIssueCount.get(uuid) ?? 0) >= 2)
-      .map(([uuid, bbox]) => ({
-        id: `series-${uuid}`,
-        type: 'series',
-        position: {
-          x: bbox.xMin - SERIES_PADDING,
-          y: bbox.yMin - SERIES_PADDING,
-        },
-        data: {
-          title: bbox.title,
-          issueCount: seriesIssueCount.get(uuid) ?? 0,
-        },
-        style: {
-          width: bbox.xMax - bbox.xMin + ISSUE_NODE_WIDTH + SERIES_PADDING * 2,
-          height:
-            bbox.yMax - bbox.yMin + ISSUE_NODE_HEIGHT + SERIES_PADDING * 2,
-        },
-        selectable: false,
-        draggable: false,
-      }));
-
-    const issueNodes: Node[] = issues.map((n) => {
-      const x = n.position.x * SCALE_X;
-      const y = n.position.y * SCALE_Y;
-      const groupBbox =
-        n.seriesUuid && (seriesIssueCount.get(n.seriesUuid) ?? 0) >= 2
-          ? seriesGroups.get(n.seriesUuid)
-          : undefined;
-
-      if (groupBbox && n.seriesUuid)
-        return {
-          id: n.uuid,
-          type: 'issue',
-          parentId: `series-${n.seriesUuid}`,
-          extent: 'parent' as const,
-          position: {
-            x: x - groupBbox.xMin + SERIES_PADDING,
-            y: y - groupBbox.yMin + SERIES_PADDING,
-          },
-          data: {
-            uuid: n.uuid,
-            title: n.data.title,
-            publishedAt: n.data.publishedAt,
-            coverUrl: n.data.coverUrl,
-          },
-        };
-
-      return {
-        id: n.uuid,
-        type: 'issue',
-        position: { x, y },
-        data: {
-          uuid: n.uuid,
-          title: n.data.title,
-          publishedAt: n.data.publishedAt,
-          coverUrl: n.data.coverUrl,
-        },
-      };
-    });
-
-    return [...groupNodes, ...issueNodes];
-  }, [lodLevel, clusterNodes, detailNodes]);
-
-  const flowEdges: Edge[] = useMemo(() => {
-    if (lodLevel !== 'detail') return [];
-    const visibleIds = detailNodes;
-    return Array.from(edges.values())
-      .filter((e) => visibleIds.has(e.source) && visibleIds.has(e.target))
-      .map((e) => ({ id: e.uuid, source: e.source, target: e.target }));
-  }, [lodLevel, edges, detailNodes]);
+  const { nodes: flowNodes, edges: flowEdges } = useFlowElements({
+    lodLevel,
+    detailNodes,
+    clusterNodes,
+    edges,
+  });
 
   const prefetchNode = useDebouncedCallback(
     (nodeId: string) =>
@@ -285,21 +182,7 @@ const GraphFlow: React.FC<{ initial: InitialViewport }> = ({ initial }) => {
         nodesDraggable={false}
         edgesFocusable={false}
         translateExtent={translateExtent}
-        defaultEdgeOptions={{
-          type: 'step',
-          style: {
-            stroke: 'var(--comic-ink)',
-            strokeWidth: 2,
-            pointerEvents: 'none',
-          },
-          markerEnd: {
-            type: MarkerType.ArrowClosed,
-            color: 'var(--comic-ink)',
-            width: 10,
-            height: 10,
-          },
-          interactionWidth: 0,
-        }}
+        defaultEdgeOptions={defaultEdgeOptions}
         onNodeClick={handleNodeClick}
         onNodeMouseEnter={handleNodeMouseEnter}
         onNodeMouseLeave={handleNodeMouseLeave}
