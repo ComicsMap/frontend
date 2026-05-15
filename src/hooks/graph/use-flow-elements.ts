@@ -8,7 +8,7 @@ import type {
   LodLevel,
 } from '@services/graph/graph.types';
 import type { Edge, Node } from '@xyflow/react';
-import { useMemo, useRef } from 'react';
+import { useMemo, useState } from 'react';
 
 const SERIES_PADDING = 24;
 const ISSUE_NODE_WIDTH = 96;
@@ -77,7 +77,10 @@ const buildClusterNodes = (
 
 const computeSeriesBboxes = (
   issues: DetailNode[],
-): { seriesBbox: Map<string, SeriesBbox>; scaled: { x: number; y: number }[] } => {
+): {
+  seriesBbox: Map<string, SeriesBbox>;
+  scaled: { x: number; y: number }[];
+} => {
   const seriesBbox = new Map<string, SeriesBbox>();
   const scaled: { x: number; y: number }[] = new Array(issues.length);
   for (let i = 0; i < issues.length; i++) {
@@ -119,8 +122,7 @@ const buildSeriesNodes = (
     seen.add(id);
     const x = bbox.xMin - SERIES_PADDING;
     const y = bbox.yMin - SERIES_PADDING;
-    const width =
-      bbox.xMax - bbox.xMin + ISSUE_NODE_WIDTH + SERIES_PADDING * 2;
+    const width = bbox.xMax - bbox.xMin + ISSUE_NODE_WIDTH + SERIES_PADDING * 2;
     const height =
       bbox.yMax - bbox.yMin + ISSUE_NODE_HEIGHT + SERIES_PADDING * 2;
     const existing = cache.get(id);
@@ -248,37 +250,39 @@ export const useFlowElements = ({
   clusterNodes,
   edges,
 }: UseFlowElementsArgs): UseFlowElementsResult => {
-  const issueCache = useRef(new Map<string, Node>());
-  const clusterCache = useRef(new Map<string, Node>());
-  const seriesCache = useRef(new Map<string, Node>());
-  const edgeCache = useRef(new Map<string, Edge>());
+  const [issueCache] = useState(() => new Map<string, Node>());
+  const [clusterCache] = useState(() => new Map<string, Node>());
+  const [seriesCache] = useState(() => new Map<string, Node>());
+  const [edgeCache] = useState(() => new Map<string, Edge>());
 
   const nodes = useMemo(() => {
     if (lodLevel === 'cluster') {
-      issueCache.current.clear();
-      seriesCache.current.clear();
-      return buildClusterNodes(clusterNodes, clusterCache.current);
+      issueCache.clear();
+      seriesCache.clear();
+      return buildClusterNodes(clusterNodes, clusterCache);
     }
-    clusterCache.current.clear();
+    clusterCache.clear();
     const issues = Array.from(detailNodes.values());
     const { seriesBbox, scaled } = computeSeriesBboxes(issues);
-    const groupNodes = buildSeriesNodes(seriesBbox, seriesCache.current);
-    const issueNodes = buildIssueNodes(
-      issues,
-      scaled,
-      seriesBbox,
-      issueCache.current,
-    );
+    const groupNodes = buildSeriesNodes(seriesBbox, seriesCache);
+    const issueNodes = buildIssueNodes(issues, scaled, seriesBbox, issueCache);
     return [...groupNodes, ...issueNodes];
-  }, [lodLevel, clusterNodes, detailNodes]);
+  }, [
+    lodLevel,
+    clusterNodes,
+    detailNodes,
+    issueCache,
+    clusterCache,
+    seriesCache,
+  ]);
 
   const flowEdges = useMemo(() => {
     if (lodLevel !== 'detail') {
-      edgeCache.current.clear();
+      edgeCache.clear();
       return [];
     }
-    return buildEdges(edges, detailNodes, edgeCache.current);
-  }, [lodLevel, edges, detailNodes]);
+    return buildEdges(edges, detailNodes, edgeCache);
+  }, [lodLevel, edges, detailNodes, edgeCache]);
 
   return { nodes, edges: flowEdges };
 };

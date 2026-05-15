@@ -15,7 +15,10 @@ export const useDebouncedCallback = <Args extends unknown[]>(
   const debounced = useMemo(() => {
     const fn = (...args: Args) => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      timeoutRef.current = setTimeout(() => callbackRef.current(...args), delay);
+      timeoutRef.current = setTimeout(
+        () => callbackRef.current(...args),
+        delay,
+      );
     };
     fn.cancel = () => {
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
