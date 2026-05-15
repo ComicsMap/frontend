@@ -8,4 +8,5 @@ export const WINDOW_MAX_NODES = 500;
 export const TILE_SIZE_X = 100;
 export const TILE_SIZE_Y = 100;
 
-export const TILE_PREFETCH_RINGS = 1;
+export const TILE_PREFETCH_RINGS = 2;
+export const TILE_REFETCH_RING = 1;

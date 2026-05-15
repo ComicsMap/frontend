@@ -5,6 +5,7 @@ import {
   SCALE_X,
   SCALE_Y,
   TILE_PREFETCH_RINGS,
+  TILE_REFETCH_RING,
   TILE_SIZE_X,
   TILE_SIZE_Y,
   VIEWPORT_DEBOUNCE_MS,
@@ -47,9 +48,22 @@ interface TileCoord {
   iy: number;
 }
 
+interface TileBox {
+  ixMin: number;
+  ixMax: number;
+  iyMin: number;
+  iyMax: number;
+}
+
 interface ViewportState {
   visible: VisibleRect;
   tiles: TileCoord[];
+  /**
+   * Inner ring (TILE_REFETCH_RING) around the visible rect. While the visible
+   * rect stays within this box, no refetch is triggered. Crossing it triggers a
+   * new tile computation that loads the next outer ring (TILE_PREFETCH_RINGS).
+   */
+  innerBox: TileBox;
 }
 
 const getVisibleWorldRect = (
@@ -68,23 +82,34 @@ const getVisibleWorldRect = (
   return { xMin, xMax: xMin + worldWidth, yMin, yMax: yMin + worldHeight };
 };
 
-const computeTilesForRect = (visible: VisibleRect): TileCoord[] => {
-  const ixMin = Math.floor(visible.xMin / TILE_SIZE_X) - TILE_PREFETCH_RINGS;
-  const ixMax = Math.floor(visible.xMax / TILE_SIZE_X) + TILE_PREFETCH_RINGS;
-  const iyMin = Math.floor(visible.yMin / TILE_SIZE_Y) - TILE_PREFETCH_RINGS;
-  const iyMax = Math.floor(visible.yMax / TILE_SIZE_Y) + TILE_PREFETCH_RINGS;
+const computeTileBoxForRect = (
+  visible: VisibleRect,
+  ringSize: number,
+): TileBox => ({
+  ixMin: Math.floor(visible.xMin / TILE_SIZE_X) - ringSize,
+  ixMax: Math.floor(visible.xMax / TILE_SIZE_X) + ringSize,
+  iyMin: Math.floor(visible.yMin / TILE_SIZE_Y) - ringSize,
+  iyMax: Math.floor(visible.yMax / TILE_SIZE_Y) + ringSize,
+});
 
+const tilesFromBox = (box: TileBox): TileCoord[] => {
   const tiles: TileCoord[] = [];
-  for (let ix = ixMin; ix <= ixMax; ix++)
-    for (let iy = iyMin; iy <= iyMax; iy++) tiles.push({ ix, iy });
+  for (let ix = box.ixMin; ix <= box.ixMax; ix++)
+    for (let iy = box.iyMin; iy <= box.iyMax; iy++) tiles.push({ ix, iy });
   return tiles;
 };
 
-const tilesEqual = (a: TileCoord[], b: TileCoord[]): boolean => {
-  if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++)
-    if (a[i].ix !== b[i].ix || a[i].iy !== b[i].iy) return false;
-  return true;
+const rectWithinTileBox = (rect: VisibleRect, box: TileBox): boolean => {
+  const ixMinVisible = Math.floor(rect.xMin / TILE_SIZE_X);
+  const ixMaxVisible = Math.floor(rect.xMax / TILE_SIZE_X);
+  const iyMinVisible = Math.floor(rect.yMin / TILE_SIZE_Y);
+  const iyMaxVisible = Math.floor(rect.yMax / TILE_SIZE_Y);
+  return (
+    ixMinVisible >= box.ixMin &&
+    ixMaxVisible <= box.ixMax &&
+    iyMinVisible >= box.iyMin &&
+    iyMaxVisible <= box.iyMax
+  );
 };
 
 export const useGraphWindow = (
@@ -98,11 +123,13 @@ export const useGraphWindow = (
   const recompute = useCallback(() => {
     const visible = getVisibleWorldRect(containerRef.current, getViewport());
     if (!visible) return;
-    const tiles = computeTilesForRect(visible);
 
     setViewportState((prev) => {
-      if (prev && tilesEqual(prev.tiles, tiles)) return { ...prev, visible };
-      return { visible, tiles };
+      if (prev && rectWithinTileBox(visible, prev.innerBox))
+        return { ...prev, visible };
+      const outerBox = computeTileBoxForRect(visible, TILE_PREFETCH_RINGS);
+      const innerBox = computeTileBoxForRect(visible, TILE_REFETCH_RING);
+      return { visible, tiles: tilesFromBox(outerBox), innerBox };
     });
   }, [containerRef, getViewport]);
 
