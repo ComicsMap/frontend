@@ -11,11 +11,11 @@ export const SynopsisSection: React.FC = () => {
   if (!isPending && !data?.synopsis) return null;
 
   return (
-    <Card className="px-4 py-2 text-sm border-2 shadow-comic-md">
+    <Card className="shadow-comic-md border-2 px-4 py-2 text-sm">
       {!isPending ? (
         <p>{data?.synopsis}</p>
       ) : (
-        <Skeleton className="w-full h-20" />
+        <Skeleton className="h-20 w-full" />
       )}
     </Card>
   );

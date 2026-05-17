@@ -14,11 +14,11 @@ export const SeriesNode: React.FC<SeriesNodeProps> = ({ data }) => (
   <div
     className={cn(
       'h-full w-full',
-      'rounded-2xl border-2 border-dashed bg-comic-paper/30',
+      'bg-comic-paper/30 rounded-2xl border-2 border-dashed',
       'pointer-events-none',
     )}
   >
-    <span className="absolute left-3 -top-3 px-2 py-0.5 font-heading text-xs uppercase tracking-wide rounded border-2 bg-card shadow-comic-sm">
+    <span className="font-heading bg-card shadow-comic-sm absolute -top-3 left-3 rounded border-2 px-2 py-0.5 text-xs tracking-wide uppercase">
       {data.title}
     </span>
   </div>

@@ -1,20 +1,87 @@
+'use client';
+
+import { Avatar, AvatarFallback, AvatarImage } from '@components/ui/avatar';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@components/ui/dropdown-menu';
 import { APP_NAME } from '@constants/index';
 import ROUTES from '@constants/routes';
 import { cn } from '@lib/utils';
+import {
+  deleteSessionOptions,
+  retrieveSessionOptions,
+  SESSIONS_QUERY_KEYS,
+} from '@services/sessions/sessions.options';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface NavbarProps extends React.ComponentProps<'nav'> {}
 
-export const Navbar: React.FC<NavbarProps> = ({ className, ...props }) => (
-  <nav className={cn('w-full h-fit bg-comic-ink', className)} {...props}>
-    <div className="max-w-5xl mx-auto px-4 flex flex-row gap-4 items-center h-16">
-      <Link
-        href={ROUTES.home()}
-        className="text-3xl font-heading text-comic-red"
-      >
-        {APP_NAME}
-      </Link>
-    </div>
-  </nav>
-);
+export const Navbar: React.FC<NavbarProps> = ({ className, ...props }) => {
+  const { data: session } = useQuery(retrieveSessionOptions());
+  const { mutate: signOut } = useMutation(deleteSessionOptions());
+  const queryClient = useQueryClient();
+  const user = session?.user;
+
+  const handleSignOut = () => {
+    signOut(
+      {},
+      {
+        onSuccess: () => {
+          queryClient.setQueryData(
+            SESSIONS_QUERY_KEYS.retrieve('current'),
+            null,
+          );
+        },
+      },
+    );
+  };
+
+  return (
+    <nav className={cn('bg-comic-ink h-fit w-full', className)} {...props}>
+      <div className="mx-auto flex h-16 max-w-7xl flex-row items-center gap-4 px-4">
+        <Link
+          href={ROUTES.home()}
+          className="font-heading text-comic-red text-3xl"
+        >
+          {APP_NAME}
+        </Link>
+        <div className="flex flex-1 flex-row items-center justify-end gap-4">
+          {session && user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex cursor-pointer flex-row items-center gap-2 [&[data-state=open]>svg]:rotate-180">
+                <Avatar size="lg">
+                  <AvatarImage src={''} alt="User Avatar" />
+                  <AvatarFallback />
+                </Avatar>
+                <ChevronDown className="text-comic-white transition-transform" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="center">
+                <DropdownMenuGroup>
+                  <DropdownMenuItem asChild>
+                    <Link href="/">Profile</Link>
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuItem onClick={handleSignOut}>
+                    Sign Out
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <></>
+          )}
+        </div>
+      </div>
+    </nav>
+  );
+};

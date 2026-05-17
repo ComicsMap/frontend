@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import CoverFallback from '@assets/images/cover_fallback.jpeg';
 import { Image } from '@components/ui/image';
 import {
@@ -64,7 +65,7 @@ const IssueNodeComponent: React.FC<IssueNodeProps> = ({
         <div
           className={cn(
             className,
-            'cursor-pointer border-2 shadow-comic-md translate-hover-sm',
+            'shadow-comic-md translate-hover-sm cursor-pointer border-2',
           )}
           {...props}
         >
@@ -73,7 +74,7 @@ const IssueNodeComponent: React.FC<IssueNodeProps> = ({
             height={128}
             width={0}
             fallback={CoverFallback}
-            sizes="128px"
+            sizes="20vw"
             src={data.coverUrl}
             alt={data.title}
           />

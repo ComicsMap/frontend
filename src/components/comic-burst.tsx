@@ -61,14 +61,14 @@ export const ComicBurst: React.FC<ComicBurstProps> = ({
     </svg>
 
     <div
-      className="relative z-10 text-center font-heading leading-[0.9] tracking-[4px] [-webkit-text-stroke:3px_var(--comic-ink)]"
+      className="font-heading relative z-10 text-center leading-[0.9] tracking-[4px] [-webkit-text-stroke:3px_var(--comic-ink)]"
       style={{ color: textColor }}
     >
-      <span className="block text-[clamp(70px,12vw,130px)] drop-shadow-comic-md">
+      <span className="drop-shadow-comic-md block text-[clamp(70px,12vw,130px)]">
         {title}
       </span>
       {subtitle && (
-        <span className="mt-1 block text-[clamp(40px,7vw,72px)] font-heading drop-shadow-comic-md">
+        <span className="font-heading drop-shadow-comic-md mt-1 block text-[clamp(40px,7vw,72px)]">
           {subtitle}
         </span>
       )}

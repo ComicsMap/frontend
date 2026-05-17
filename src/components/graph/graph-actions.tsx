@@ -17,7 +17,7 @@ export const GraphActions: React.FC<GraphActionsProps> = ({
   onLocate,
 }) => (
   <ButtonGroup
-    className={cn('absolute bottom-8 right-8', className)}
+    className={cn('absolute right-8 bottom-8', className)}
     orientation="vertical"
   >
     <Button size="icon-xl" onClick={onZoomIn}>

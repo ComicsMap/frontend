@@ -1,7 +1,6 @@
 'use client';
 
 import { CreditsSection } from '@components/issues/issue-sheet/sections/credits-section';
-import { SynopsisSection } from '@components/issues/issue-sheet/sections/synopsis-section';
 import { Button } from '@components/ui/button';
 import { Image } from '@components/ui/image';
 import {
@@ -14,15 +13,14 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@components/ui/sheet';
-import { Skeleton, SKELETON_ANIMATION_EFFECT } from '@components/ui/skeleton';
+import { Skeleton, skeletonVariants } from '@components/ui/skeleton';
 import ROUTES from '@constants/routes';
 import { cn } from '@lib/utils';
 import { retrieveIssueOptions } from '@services/issues/issues.options';
-import { ContributorRole } from '@services/issues/issues.types';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import Link from 'next/link';
-import { createContext, PropsWithChildren, useContext, useMemo } from 'react';
+import { createContext, PropsWithChildren, useContext } from 'react';
 
 export enum IssueSheetOrigin {
   Graph,
@@ -52,31 +50,17 @@ export const IssueSheetContent: React.FC = () => {
     retrieveIssueOptions(issueUuid),
   );
 
-  const writers = useMemo(() => {
-    if (!data) return [];
-    return data.contributors.filter(
-      (contributor) => contributor.role === ContributorRole.Writer,
-    );
-  }, [data]);
-
-  const artists = useMemo(() => {
-    if (!data) return [];
-    return data.contributors.filter(
-      (contributor) => contributor.role === ContributorRole.Artist,
-    );
-  }, [data]);
-
   if (isError)
     return (
       <SheetContent className="flex flex-col items-center justify-center"></SheetContent>
     );
 
   return (
-    <SheetContent className="overflow-y-auto overflow-x-hidden gap-0">
-      <SheetHeader className="p-0 gap-0">
+    <SheetContent className="gap-0 overflow-x-hidden overflow-y-auto">
+      <SheetHeader className="gap-0 p-0">
         {!isPending ? (
           <Image
-            className="w-auto h-64 object-top"
+            className="h-64 w-auto object-top"
             src={data.covers[0]?.url}
             alt=""
             width={0}
@@ -84,10 +68,10 @@ export const IssueSheetContent: React.FC = () => {
             sizes="100vw"
           />
         ) : (
-          <div className={cn(SKELETON_ANIMATION_EFFECT, 'w-full h-64')} />
+          <div className={cn(skeletonVariants(), 'h-64 w-full border-none')} />
         )}
 
-        <div className="px-4 py-2 border-t-2 border-b-2 space-y-0.5">
+        <div className="space-y-0.5 border-t-2 border-b-2 px-4 py-2">
           {!isPending ? (
             <SheetTitle className="text-xl">{data.title}</SheetTitle>
           ) : (
@@ -105,11 +89,11 @@ export const IssueSheetContent: React.FC = () => {
 
       <div className="flex flex-col gap-4 p-4">
         <CreditsSection />
-        <SynopsisSection />
+        {/* <SynopsisSection /> */}
       </div>
 
       {!isPending && (
-        <SheetFooter className="border-t-2 bg-popover [&:not(:has(*))]:hidden">
+        <SheetFooter className="bg-popover border-t-2 [&:not(:has(*))]:hidden">
           <Button className="w-fit" asChild>
             <Link
               href={ROUTES.graph({

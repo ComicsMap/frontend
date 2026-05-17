@@ -42,7 +42,7 @@ const buildClusterNodes = (
   const next: Node[] = [];
   const seen = new Set<string>();
   for (const c of clusters) {
-    const id = `cluster-${c.componentId}-${c.communityId}`;
+    const id = `cluster::${c.componentId}::${c.communityId}`;
     seen.add(id);
     const x = c.position.x * SCALE_X;
     const y = c.position.y * SCALE_Y;

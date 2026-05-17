@@ -23,7 +23,6 @@ export const metaOptions = () =>
     queryFn: () => API.getMeta(),
     staleTime: 1000 * 60 * 60, // 1 hour
     gcTime: 1000 * 60 * 60 * 6, // 6 hours
-    refetchOnWindowFocus: false,
   });
 
 export const windowOptions = (query: Types.GetWindowQuery) =>
@@ -32,11 +31,5 @@ export const windowOptions = (query: Types.GetWindowQuery) =>
     queryFn: () => API.getWindow(query),
     staleTime: 1000 * 60 * 5,
     gcTime: 1000 * 60 * 30,
-    refetchOnWindowFocus: false,
     placeholderData: (prev) => prev,
-    retry: (count: number, error: RequesterError) => {
-      if ([408, 429, 500, 502, 503, 504].includes(error.status) && count < 3)
-        return true;
-      return false;
-    },
   });

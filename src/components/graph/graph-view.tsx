@@ -174,7 +174,7 @@ const GraphFlow: React.FC<{ initial: InitialViewport }> = ({ initial }) => {
   };
 
   return (
-    <div ref={containerRef} className="w-full h-full">
+    <div ref={containerRef} className="h-full w-full">
       <ReactFlow
         nodes={flowNodes}
         edges={flowEdges}
@@ -205,7 +205,7 @@ export const GraphView: React.FC<{ initial: InitialViewport }> = ({
   );
 
   return (
-    <main className="flex-1 touch-none relative">
+    <main className="relative flex-1 touch-none">
       <GraphCtx.Provider
         value={{
           selectedIssue: { get: selectedIssue, set: setSelectedIssue },
@@ -214,13 +214,13 @@ export const GraphView: React.FC<{ initial: InitialViewport }> = ({
         <ReactFlowProvider>
           <Suspense fallback={<GraphViewFallback />}>
             <GraphFlow initial={initial} />
-            <IssueSheet
-              issueUuid={selectedIssue ?? ''}
-              open={!!selectedIssue}
-              onOpenChange={(open) => !open && setSelectedIssue(null)}
-              from={IssueSheetOrigin.Graph}
-            />
           </Suspense>
+          <IssueSheet
+            issueUuid={selectedIssue ?? ''}
+            open={!!selectedIssue}
+            onOpenChange={(open) => !open && setSelectedIssue(null)}
+            from={IssueSheetOrigin.Graph}
+          />
         </ReactFlowProvider>
       </GraphCtx.Provider>
     </main>
@@ -228,7 +228,7 @@ export const GraphView: React.FC<{ initial: InitialViewport }> = ({
 };
 
 export const GraphViewFallback: React.FC = () => (
-  <div className="w-full h-full flex justify-center items-center p-8">
+  <div className="flex h-full w-full items-center justify-center p-8">
     <TextBounce size="lg">Loading</TextBounce>
   </div>
 );

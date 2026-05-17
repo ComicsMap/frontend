@@ -64,7 +64,7 @@ export const CreditsSection: React.FC = () => {
   if (!isPending && !writers.length && !artists.length) return null;
 
   return (
-    <Card className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 px-4 py-2 text-sm border-2 shadow-comic-md">
+    <Card className="shadow-comic-md grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 border-2 px-4 py-2 text-sm">
       {!isPending ? (
         <>
           {writers.length > 0 && (

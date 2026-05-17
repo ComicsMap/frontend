@@ -1,3 +1,5 @@
+import AUTH_ROUTES from '@constants/routes/auth';
+
 const ROUTES = {
   home: () => '/',
   graph: (query: { x?: number; y?: number; zoom?: number; sheet?: string }) => {
@@ -13,6 +15,8 @@ const ROUTES = {
     if (query.author) params.set('author', query.author);
     return `library?${params.toString()}`;
   },
+
+  auth: AUTH_ROUTES,
 } as const;
 
 export default ROUTES;

@@ -1,6 +1,8 @@
 import { ErrorData } from '@/types/requester';
 import { API_INTERNAL_URL, NEXT_PUBLIC_API_URL } from '@lib/env';
+import { getQueryClient } from '@lib/query-client';
 import RequesterError from '@lib/requester/error';
+import { SESSIONS_QUERY_KEYS } from '@services/sessions/sessions.options';
 import axios, {
   AxiosError,
   AxiosInstance,
@@ -33,6 +35,12 @@ client.interceptors.response.use(
   async (response: AxiosResponse) => response,
   async (error: AxiosError) => {
     if (error.response) {
+      if (error.response.status === 401 && !isServer) {
+        getQueryClient().removeQueries({
+          queryKey: SESSIONS_QUERY_KEYS.retrieve('current'),
+        });
+      }
+
       const data = error.response.data as Optional<ErrorData>;
       throw new RequesterError({
         statusCode: data?.statusCode ?? error.response.status,
