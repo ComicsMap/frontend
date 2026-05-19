@@ -123,7 +123,7 @@ export const SignUpForm: React.FC = () => {
           )}
         />
         <Button type="submit" disabled={isPending} className="w-full">
-          Sign Up
+          Sign Up{' '}
         </Button>
       </form>
     </Form>

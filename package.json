@@ -10,7 +10,7 @@
     "prepare": "husky",
     "start": "next start --port 80",
     "start:dev": "next dev --port 8080",
-    "update:shared": "npm update @comics-map/shared && npm install"
+    "update:shared": "npm update @comics-map/shared"
   },
   "lint-staged": {
     "*.{js,ts,tsx}": [

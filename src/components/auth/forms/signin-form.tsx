@@ -11,6 +11,7 @@ import {
   FormMessage,
 } from '@components/ui/form';
 import { Input } from '@components/ui/input';
+import { PasswordInput } from '@components/ui/input/password-input';
 import ROUTES from '@constants/routes';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createSessionOptions } from '@services/sessions/sessions.options';
@@ -61,11 +62,7 @@ export const SignInForm: React.FC = () => {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Password</FormLabel>
-              <Input
-                {...field}
-                type="password"
-                autoComplete="current-password"
-              />
+              <PasswordInput {...field} autoComplete="current-password" />
               <FormMessage />
             </FormItem>
           )}

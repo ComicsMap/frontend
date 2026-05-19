@@ -20,11 +20,13 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface NavbarProps extends React.ComponentProps<'nav'> {}
 
 export const Navbar: React.FC<NavbarProps> = ({ className, ...props }) => {
+  const router = useRouter();
   const { data: session } = useQuery(retrieveSessionOptions());
   const { mutate: signOut } = useMutation(deleteSessionOptions());
   const queryClient = useQueryClient();
@@ -39,6 +41,7 @@ export const Navbar: React.FC<NavbarProps> = ({ className, ...props }) => {
             SESSIONS_QUERY_KEYS.retrieve('current'),
             null,
           );
+          router.push(ROUTES.auth.signin());
         },
       },
     );
@@ -58,7 +61,7 @@ export const Navbar: React.FC<NavbarProps> = ({ className, ...props }) => {
             <DropdownMenu>
               <DropdownMenuTrigger className="flex cursor-pointer flex-row items-center gap-2 [&[data-state=open]>svg]:rotate-180">
                 <Avatar size="lg">
-                  <AvatarImage src={''} alt="User Avatar" />
+                  <AvatarImage src={user.avatarUrl ?? ''} alt="User Avatar" />
                   <AvatarFallback />
                 </Avatar>
                 <ChevronDown className="text-comic-white transition-transform" />
