@@ -3,10 +3,9 @@
 import * as LabelPrimitive from '@radix-ui/react-label';
 import * as React from 'react';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@lib/utils';
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-interface LabelProps extends React.ComponentProps<typeof LabelPrimitive.Root> {}
+export type LabelProps = React.ComponentProps<typeof LabelPrimitive.Root>;
 
 export const Label: React.FC<LabelProps> = ({ className, ...props }) => (
   <LabelPrimitive.Root

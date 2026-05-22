@@ -1,5 +1,5 @@
+import type { ClusterNode as ClusterNodeData } from '@comics-map/shared/types';
 import { cn } from '@lib/utils';
-import type { ClusterNode as ClusterNodeData } from '@services/graph/graph.types';
 import type { Node, NodeProps } from '@xyflow/react';
 
 export type ClusterNode = Node<

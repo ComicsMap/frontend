@@ -13,8 +13,8 @@ import {
   type FieldValues,
 } from 'react-hook-form';
 
-import { Label } from '@/components/ui/label';
-import { cn } from '@/lib/utils';
+import { Label } from '@components/ui/label';
+import { cn } from '@lib/utils';
 
 const Form = FormProvider;
 
@@ -87,10 +87,7 @@ function FormItem({ className, ...props }: React.ComponentProps<'div'>) {
   );
 }
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface FormLabelProps extends React.ComponentProps<
-  typeof LabelPrimitive.Root
-> {}
+export type FormLabelProps = React.ComponentProps<typeof LabelPrimitive.Root>;
 
 export const FormLabel: React.FC<FormLabelProps> = ({
   className,

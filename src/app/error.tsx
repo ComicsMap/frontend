@@ -1,6 +1,7 @@
 'use client';
 
 import { ComicBurst } from '@components/comic-burst';
+import { Header, Main } from '@components/layout';
 import { Navbar } from '@components/layout/navbar';
 import { Button } from '@components/ui/button';
 import { Card, CardHeader, CardTitle } from '@components/ui/card';
@@ -24,10 +25,10 @@ const Error: React.FC<ErrorProps> = ({ reset }) => {
 
   return (
     <>
-      <header className="sticky top-0 z-10">
+      <Header>
         <Navbar />
-      </header>
-      <main className="relative flex flex-1 flex-col items-center justify-center gap-4 overflow-hidden p-8">
+      </Header>
+      <Main className="flex flex-col items-center justify-center gap-4 overflow-hidden">
         <div className="absolute inset-0 -z-10 [background:repeating-conic-gradient(from_0deg_at_50%_50%,var(--comic-orange)_0deg_6deg,transparent_6deg_12deg)]" />
 
         <ComicBurst
@@ -54,7 +55,7 @@ const Error: React.FC<ErrorProps> = ({ reset }) => {
             <Link href={ROUTES.home()}>Go Home</Link>
           </Button>
         </div>
-      </main>
+      </Main>
     </>
   );
 };

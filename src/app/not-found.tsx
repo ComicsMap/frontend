@@ -1,4 +1,5 @@
 import { ComicBurst } from '@components/comic-burst';
+import { Header, Main } from '@components/layout';
 import { Navbar } from '@components/layout/navbar';
 import { Button } from '@components/ui/button';
 import {
@@ -12,10 +13,10 @@ import Link from 'next/link';
 
 const NotFound: React.FC = () => (
   <>
-    <header className="sticky top-0 z-10">
+    <Header>
       <Navbar />
-    </header>
-    <main className="relative flex flex-1 flex-col items-center justify-center gap-4 overflow-hidden p-8">
+    </Header>
+    <Main className="flex flex-col items-center justify-center gap-4 overflow-hidden">
       <div className="absolute inset-0 -z-10 [background:repeating-conic-gradient(from_0deg_at_50%_50%,var(--comic-blue)_0deg_6deg,transparent_6deg_12deg)]" />
 
       <ComicBurst title="404" subtitle="Error" />
@@ -32,7 +33,7 @@ const NotFound: React.FC = () => (
       <Button size="lg" variant="primary" asChild>
         <Link href={ROUTES.home()}>Go Home</Link>
       </Button>
-    </main>
+    </Main>
   </>
 );
 

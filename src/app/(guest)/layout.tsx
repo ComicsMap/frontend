@@ -1,3 +1,4 @@
+import { Header } from '@components/layout';
 import { Navbar } from '@components/layout/navbar';
 import ROUTES from '@constants/routes';
 import { retrieveSessionCached } from '@services/sessions/sessions.api';
@@ -10,9 +11,9 @@ const GuestLayout: React.FC<React.PropsWithChildren> = async ({ children }) => {
 
   return (
     <>
-      <header className="sticky top-0 z-10">
+      <Header>
         <Navbar />
-      </header>
+      </Header>
       {children}
     </>
   );

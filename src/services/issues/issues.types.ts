@@ -51,3 +51,7 @@ export type ListIssuesResponse = {
 };
 
 export type RetrieveIssueResponse = Issue;
+
+export type CoverWithContributors = Omit<Cover, 'contributors'> & {
+  contributors: IssueContributor[];
+};

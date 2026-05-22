@@ -1,3 +1,4 @@
+import { Header } from '@components/layout';
 import { Navbar } from '@components/layout/navbar';
 import { Metadata } from 'next';
 
@@ -7,9 +8,9 @@ export const metadata: Metadata = {
 
 const GraphLayout: React.FC<React.PropsWithChildren> = ({ children }) => (
   <>
-    <header className="sticky top-0 z-10">
+    <Header>
       <Navbar />
-    </header>
+    </Header>
     {children}
   </>
 );

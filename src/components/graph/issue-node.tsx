@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import CoverFallback from '@assets/images/cover_fallback.jpeg';
+import { DetailNode } from '@comics-map/shared/types';
 import { Image } from '@components/ui/image';
 import {
   Tooltip,
@@ -7,7 +8,6 @@ import {
   TooltipTrigger,
 } from '@components/ui/tooltip';
 import { cn } from '@lib/utils';
-import { DetailNode } from '@services/graph/graph.types';
 import {
   Handle,
   Position,
@@ -70,7 +70,7 @@ const IssueNodeComponent: React.FC<IssueNodeProps> = ({
           {...props}
         >
           <Image
-            className="h-32 w-auto"
+            className="h-32 w-fit"
             height={128}
             width={0}
             fallback={CoverFallback}

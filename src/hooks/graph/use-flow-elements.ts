@@ -1,12 +1,12 @@
 'use client';
 
-import { SCALE_X, SCALE_Y } from '@services/graph/graph.constants';
-import type {
+import {
   ClusterNode as ClusterNodeData,
   DetailNode,
   GraphEdge,
   LodLevel,
-} from '@services/graph/graph.types';
+} from '@comics-map/shared/types';
+import { SCALE_X, SCALE_Y } from '@services/graph/graph.constants';
 import type { Edge, Node } from '@xyflow/react';
 import { useMemo, useState } from 'react';
 
@@ -117,7 +117,6 @@ const buildSeriesNodes = (
   const out: Node[] = [];
   const seen = new Set<string>();
   for (const [uuid, bbox] of seriesBbox) {
-    if (bbox.count < 2) continue;
     const id = `series-${uuid}`;
     seen.add(id);
     const x = bbox.xMin - SERIES_PADDING;
@@ -165,7 +164,7 @@ const buildIssueNodes = (
     const n = issues[i];
     const { x, y } = scaled[i];
     const group = n.seriesUuid ? seriesBbox.get(n.seriesUuid) : undefined;
-    const useGroup = group && group.count >= 2;
+    const useGroup = !!group;
     const posX = useGroup ? x - group!.xMin + SERIES_PADDING : x;
     const posY = useGroup ? y - group!.yMin + SERIES_PADDING : y;
     const parentId =
@@ -256,7 +255,7 @@ export const useFlowElements = ({
   const [edgeCache] = useState(() => new Map<string, Edge>());
 
   const nodes = useMemo(() => {
-    if (lodLevel === 'cluster') {
+    if (lodLevel === LodLevel.Cluster) {
       issueCache.clear();
       seriesCache.clear();
       return buildClusterNodes(clusterNodes, clusterCache);
@@ -277,7 +276,7 @@ export const useFlowElements = ({
   ]);
 
   const flowEdges = useMemo(() => {
-    if (lodLevel !== 'detail') {
+    if (lodLevel !== LodLevel.Detail) {
       edgeCache.clear();
       return [];
     }

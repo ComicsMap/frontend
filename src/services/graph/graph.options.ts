@@ -1,11 +1,15 @@
+import {
+  GetMetaResponse,
+  GetWindowQuery,
+  GetWindowResponse,
+} from '@comics-map/shared/types';
 import { RequesterError } from '@lib/requester';
 import * as API from '@services/graph/graph.api';
-import * as Types from '@services/graph/graph.types';
 import { queryOptions } from '@tanstack/react-query';
 
 export const GRAPH_QUERY_KEYS = {
   meta: () => ['graph', 'meta'] as const,
-  window: (query: Types.GetWindowQuery) =>
+  window: (query: GetWindowQuery) =>
     [
       'graph',
       'window',
@@ -18,15 +22,15 @@ export const GRAPH_QUERY_KEYS = {
 } as const satisfies Record<string, (...args: any[]) => readonly any[]>;
 
 export const metaOptions = () =>
-  queryOptions<Types.GetMetaResponse, RequesterError>({
+  queryOptions<GetMetaResponse, RequesterError>({
     queryKey: ['graph', 'meta'],
     queryFn: () => API.getMeta(),
     staleTime: 1000 * 60 * 60, // 1 hour
     gcTime: 1000 * 60 * 60 * 6, // 6 hours
   });
 
-export const windowOptions = (query: Types.GetWindowQuery) =>
-  queryOptions<Types.GetWindowResponse, RequesterError>({
+export const windowOptions = (query: GetWindowQuery) =>
+  queryOptions<GetWindowResponse, RequesterError>({
     queryKey: GRAPH_QUERY_KEYS.window(query),
     queryFn: () => API.getWindow(query),
     staleTime: 1000 * 60 * 5,

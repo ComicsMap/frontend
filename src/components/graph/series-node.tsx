@@ -18,7 +18,7 @@ export const SeriesNode: React.FC<SeriesNodeProps> = ({ data }) => (
       'pointer-events-none',
     )}
   >
-    <span className="font-heading bg-card shadow-comic-sm absolute -top-3 left-3 rounded border-2 px-2 py-0.5 text-xs tracking-wide uppercase">
+    <span className="font-heading bg-card shadow-comic-sm absolute -top-3 left-3 max-w-[calc(100%-1.5rem)] truncate rounded-sm border-2 px-2 py-0.5 text-xs tracking-wide uppercase">
       {data.title}
     </span>
   </div>

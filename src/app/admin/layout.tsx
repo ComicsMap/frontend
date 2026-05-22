@@ -1,4 +1,4 @@
-import { UserRole } from '@comics-map/shared/entities';
+import { ADMIN_ROLES } from '@comics-map/shared/constants/users.constants';
 import ROUTES from '@constants/routes';
 import { retrieveSessionCached } from '@services/sessions/sessions.api';
 import { redirect } from 'next/navigation';
@@ -10,12 +10,10 @@ export const metadata = {
   },
 };
 
-const ALLOWED_ROLES: UserRole[] = [UserRole.Admin, UserRole.Owner];
-
 const AdminLayout: React.FC<React.PropsWithChildren> = async ({ children }) => {
   const session = await retrieveSessionCached('current');
 
-  if (session?.user && !ALLOWED_ROLES.includes(session?.user.role))
+  if (session?.user && !ADMIN_ROLES.includes(session?.user.role))
     redirect(ROUTES.home());
 
   return children;

@@ -1,5 +1,11 @@
 'use client';
 
+import {
+  ClusterNode,
+  DetailNode,
+  GraphEdge,
+  LodLevel,
+} from '@comics-map/shared/types';
 import { useDebouncedCallback } from '@hooks/use-debounce';
 import {
   SCALE_X,
@@ -15,12 +21,6 @@ import {
   WINDOW_MAX_NODES,
 } from '@services/graph/graph.constants';
 import { windowOptions } from '@services/graph/graph.options';
-import type {
-  ClusterNode,
-  DetailNode,
-  GraphEdge,
-  LodLevel,
-} from '@services/graph/graph.types';
 import { useQueries } from '@tanstack/react-query';
 import { useReactFlow } from '@xyflow/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -250,21 +250,21 @@ export const useGraphWindow = (
     const detail = new Map<string, DetailNode>();
     const cluster = new Map<string, ClusterNode>();
     const edgeMap = new Map<string, GraphEdge>();
-    let resolvedLod: LodLevel = 'detail';
+    let resolvedLod: LodLevel = LodLevel.Detail;
 
     for (const data of queryData) {
       if (!data) continue;
-      if (data.lodLevel === 'cluster') {
-        resolvedLod = 'cluster';
+      if (data.lodLevel === LodLevel.Cluster) {
+        resolvedLod = LodLevel.Cluster;
         for (const node of data.nodes) {
-          if (node.kind !== 'cluster') continue;
+          if (node.kind !== LodLevel.Cluster) continue;
           const key = `${node.componentId}-${node.communityId}`;
           if (!cluster.has(key)) cluster.set(key, node);
         }
         continue;
       }
       for (const node of data.nodes) {
-        if (node.kind !== 'detail') continue;
+        if (node.kind !== LodLevel.Detail) continue;
         if (!detail.has(node.uuid)) detail.set(node.uuid, node);
       }
       for (const edge of data.edges)

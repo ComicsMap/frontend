@@ -42,11 +42,10 @@ function AvatarImage({
   );
 }
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface AvatarFallbackProps extends Omit<
+export type AvatarFallbackProps = Omit<
   React.ComponentProps<typeof AvatarPrimitive.Fallback>,
   'children'
-> {}
+>;
 
 export const AvatarFallback: React.FC<AvatarFallbackProps> = ({
   className,
