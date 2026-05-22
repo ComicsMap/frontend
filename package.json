@@ -22,7 +22,7 @@
     ]
   },
   "dependencies": {
-    "@comics-map/shared": "github:FiestaTheNewbieDev/comics-map-shared#feature/v1",
+    "@comics-map/shared": "github:ComicsMap/shared#feature/v1",
     "@hookform/resolvers": "^5.2.2",
     "@tanstack/react-query": "^5.100.6",
     "@tanstack/react-query-devtools": "^5.100.6",
